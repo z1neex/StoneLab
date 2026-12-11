@@ -98,3 +98,27 @@ button{font:inherit}
 .character-feature{grid-template-columns:minmax(200px,1fr) minmax(200px,1fr)}
 .character-preview .skin-model{transform:scale(1.12) rotateY(-18deg)}
 @media(max-width:700px){.character-preview{min-height:190px}.skin-model{transform:scale(.82) rotateY(-18deg)}.skin-model.mini{transform:scale(.46) rotateY(-18deg)}.skin-art{height:96px}}
+
+/* Shared world and landscape phone layout */
+.rotate-overlay{display:none;position:fixed;inset:0;z-index:1000;background:#10151e;color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px}
+.rotate-card{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:300px}
+.rotate-card b{font-size:20px}.rotate-card span{font-size:13px;color:#aeb8c8;line-height:1.5}
+.rotate-icon{font-size:58px;color:#8dc5ff;line-height:1}
+@media (orientation:portrait) and (pointer:coarse){.rotate-overlay{display:flex}}
+@media (orientation:landscape) and (pointer:coarse){
+  .topbar{padding:8px 16px}
+  .brand{font-size:13px}
+  .hud{padding:8px 12px}
+  .hud-top-left{top:54px;left:12px}
+  .hud-help{top:10px;font-size:10px}
+  .hotbar-wrap{bottom:8px}
+  .hotbar{gap:4px}
+  .slot{width:42px;height:42px}
+  .mobile-controls{position:absolute;inset:0;pointer-events:none}
+  .move-pad{position:absolute;left:18px;bottom:22px;width:132px;height:112px;pointer-events:auto}
+  .move-pad button{width:38px;height:38px;font-size:16px}
+  .touch-actions{position:absolute;right:18px;bottom:24px;display:flex;gap:10px;pointer-events:auto}
+  .touch-actions button{width:48px;height:48px;font-size:21px}
+  .look-hint{display:none}
+  .action-hint{bottom:62px;font-size:10px}
+}
