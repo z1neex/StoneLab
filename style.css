@@ -99,26 +99,81 @@ button{font:inherit}
 .character-preview .skin-model{transform:scale(1.12) rotateY(-18deg)}
 @media(max-width:700px){.character-preview{min-height:190px}.skin-model{transform:scale(.82) rotateY(-18deg)}.skin-model.mini{transform:scale(.46) rotateY(-18deg)}.skin-art{height:96px}}
 
-/* Shared world and landscape phone layout */
-.rotate-overlay{display:none;position:fixed;inset:0;z-index:1000;background:#10151e;color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px}
-.rotate-card{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:300px}
-.rotate-card b{font-size:20px}.rotate-card span{font-size:13px;color:#aeb8c8;line-height:1.5}
-.rotate-icon{font-size:58px;color:#8dc5ff;line-height:1}
-@media (orientation:portrait) and (pointer:coarse){.rotate-overlay{display:flex}}
+
+/* StoneLab 0.4: responsive menus, detailed voxel avatars, analog joystick */
+.friends-box,.friends-title,.friend-row,.demo-note{display:none!important}
+.main-menu{width:min(760px,88vw);max-height:calc(100dvh - 96px);overflow:auto}
+.ui-screen{inset:78px 4% 3%;max-height:calc(100dvh - 90px);overscroll-behavior:contain}
+.character-feature{grid-template-columns:minmax(210px,.9fr) minmax(230px,1.1fr);min-height:250px;gap:clamp(14px,3vw,34px)}
+.character-preview{min-height:220px;height:100%;perspective:900px}
+.skin-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.skin-art{height:124px;overflow:hidden}
+.skin-model{transform:scale(1.03) rotateY(-15deg);transform-origin:center center}
+.skin-model.mini{transform:scale(.59) rotateY(-15deg);transform-origin:center center}
+.skin-head{box-shadow:inset -8px -8px 0 #0003,inset 4px 4px 0 #fff2,0 3px 0 #0004}
+.skin-head:after{content:"";position:absolute;left:0;right:0;top:0;height:13px;background:linear-gradient(90deg,#ffffff28,transparent 55%,#0002)}
+.skin-head em{height:5px;border-bottom:2px solid #3c241c;border-radius:0 0 8px 8px}
+.skin-body{box-shadow:inset -9px -8px 0 #0003,inset 4px 4px 0 #fff2}
+.skin-body:after{content:"";position:absolute;left:8px;right:8px;top:16px;height:20px;border-top:4px solid #ffffff38;border-bottom:3px solid #0002}
+.skin-arm{box-shadow:inset -6px -5px 0 #0003,inset 3px 3px 0 #fff2}
+.skin-leg{box-shadow:inset -6px -5px 0 #0004,inset 3px 3px 0 #fff2}
+.skin-leg:after{content:"";position:absolute;left:0;right:0;bottom:7px;height:8px;background:#20242b55}
+.skin-head b:before,.skin-head b:after{content:"";position:absolute;top:11px;width:4px;height:4px;background:#fff;box-shadow:0 0 5px #fff}
+.skin-head b:before{left:-3px}.skin-head b:after{right:-3px}
+.character-preview .skin-model{transform:scale(1.12) rotateY(-15deg)}
+.skin-art{background:radial-gradient(ellipse at 50% 78%,#59606d,#252a33 70%)}
+.skin-card{min-height:166px;display:flex;flex-direction:column;justify-content:flex-end}
+.skin-card b{font-size:11px}
+.skin-card small{font-size:9px}
+.mobile-controls{z-index:8;pointer-events:none}
+.joystick{position:absolute;left:clamp(14px,3vw,30px);bottom:clamp(18px,4vh,36px);width:clamp(112px,19vw,154px);height:clamp(112px,19vw,154px);display:grid;place-items:center;pointer-events:auto;touch-action:none}
+.joystick-ring{width:100%;height:100%;border-radius:50%;border:2px solid #ffffff55;background:radial-gradient(circle,#ffffff16,#11182088 72%);box-shadow:0 8px 26px #0005;display:grid;place-items:center;backdrop-filter:blur(5px)}
+.joystick-knob{width:43%;height:43%;border-radius:50%;background:linear-gradient(145deg,#f0c17b,#b77b3d);border:2px solid #ffe0aa;box-shadow:0 4px 12px #0008;transform:translate(0,0);will-change:transform}
+.touch-actions{right:clamp(14px,3vw,30px);bottom:clamp(20px,4vh,38px);width:150px;height:130px}
+.touch-actions button{width:50px;height:50px;border-radius:16px;background:#17202bd9;border:1px solid #ffffff55;box-shadow:0 5px 16px #0006;font-size:22px}
+#touch-break{left:0;top:52px}#touch-place{right:0;top:52px}#touch-jump{right:50px;top:0;background:#d6a45e;color:#171717}
+.look-hint{bottom:24px;font-size:10px;opacity:.8}
 @media (orientation:landscape) and (pointer:coarse){
-  .topbar{padding:8px 16px}
-  .brand{font-size:13px}
-  .hud{padding:8px 12px}
-  .hud-top-left{top:54px;left:12px}
-  .hud-help{top:10px;font-size:10px}
-  .hotbar-wrap{bottom:8px}
-  .hotbar{gap:4px}
-  .slot{width:42px;height:42px}
-  .mobile-controls{position:absolute;inset:0;pointer-events:none}
-  .move-pad{position:absolute;left:18px;bottom:22px;width:132px;height:112px;pointer-events:auto}
-  .move-pad button{width:38px;height:38px;font-size:16px}
-  .touch-actions{position:absolute;right:18px;bottom:24px;display:flex;gap:10px;pointer-events:auto}
-  .touch-actions button{width:48px;height:48px;font-size:21px}
-  .look-hint{display:none}
-  .action-hint{bottom:62px;font-size:10px}
+ .topbar{height:48px;padding:0 16px}.main-menu{left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,88vw);padding:14px 22px;max-height:calc(100dvh - 58px)}
+ .menu-brand h1{font-size:clamp(34px,7vh,54px)}.menu-brand .eyebrow{margin-bottom:5px}.menu-brand p{margin:0 0 10px}
+ .menu-layout{grid-template-columns:1fr minmax(180px,.75fr);gap:12px}
+ .menu-button{padding:10px 14px}.wallet{padding:9px}
+ .menu-footer{margin-top:8px}
+ .ui-screen{inset:52px 2% 2%;padding:12px 16px}
+ .screen-header{margin-bottom:10px}.screen-header h2{font-size:20px}
+ .character-feature{grid-template-columns: minmax(160px,.8fr) minmax(220px,1.2fr);min-height:168px;padding:10px;margin-bottom:10px}
+ .character-preview{min-height:145px}.character-preview .skin-model{transform:scale(.77) rotateY(-15deg)}
+ .skin-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+ .skin-card{min-height:112px;padding:5px}
+ .skin-art{height:70px;margin-bottom:4px}.skin-model.mini{transform:scale(.35) rotateY(-15deg)}
+ .skin-card b{font-size:9px}.skin-card small{font-size:8px}
+ .joystick{width:112px;height:112px;bottom:12px}.touch-actions{bottom:14px}
 }
+@media (orientation:portrait) and (pointer:coarse){
+ .topbar{height:54px;padding:0 14px}.main-menu{left:4%;top:56px;transform:none;width:92%;max-height:calc(100dvh - 68px);padding:16px}
+ .menu-brand h1{font-size:44px}.menu-layout{grid-template-columns:1fr;gap:10px}
+ .menu-side{grid-template-columns:1fr}.menu-footer{margin-top:9px}
+ .ui-screen{inset:60px 3% 2%;padding:14px;max-height:calc(100dvh - 68px)}
+ .character-feature{grid-template-columns:1fr;gap:10px;padding:12px}
+ .character-preview{height:170px;min-height:170px}.character-preview .skin-model{transform:scale(.82) rotateY(-15deg)}
+ .skin-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .skin-art{height:92px}.skin-model.mini{transform:scale(.43) rotateY(-15deg)}
+ .joystick{width:108px;height:108px;bottom:16px}.touch-actions{bottom:18px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .main-menu{padding:10px 18px}.menu-brand h1{font-size:34px}
+ .character-feature{min-height:130px}.character-preview{min-height:120px}
+ .skin-art{height:56px}.skin-card{min-height:95px}
+}
+
+.skin-model{height:205px}
+.skin-backpack{position:absolute;z-index:0;width:28px;height:62px;left:8px;top:83px;background:var(--skin-trim);border:3px solid #171a20;box-shadow:inset -6px -5px #0003}
+.skin-head{z-index:2}
+.skin-hair{position:absolute;left:0;top:-2px;width:100%;height:15px;background:var(--skin-trim);border-bottom:3px solid #171a20}
+.skin-body{z-index:1}
+.skin-badge{position:absolute;left:30px;top:22px;width:13px;height:13px;background:var(--skin-trim);border:2px solid #171a20}
+.skin-belt{position:absolute;left:0;right:0;bottom:12px;height:8px;background:var(--skin-trim);border-top:2px solid #171a20;border-bottom:2px solid #171a20}
+.skin-arm.a:after,.skin-arm.b:after{content:"";position:absolute;left:0;right:0;bottom:7px;height:14px;background:var(--skin-trim);border-top:2px solid #171a20}
+.skin-boot{position:absolute;z-index:2;width:34px;height:13px;top:190px;background:#292d36;border:2px solid #11151a}
+.skin-boot.a{left:18px}.skin-boot.b{right:15px}
+.skin-model.mini .skin-backpack,.skin-model.mini .skin-head,.skin-model.mini .skin-body,.skin-model.mini .skin-arm,.skin-model.mini .skin-leg,.skin-model.mini .skin-boot{display:block}
