@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#111318">
-  <meta name="description" content="StoneLab — твой одиночный блочный мир.">
-  <title>StoneLab — Block World</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#10151d">
+  <meta name="description" content="Stone Lab — самостоятельная воксельная песочница. Исследуй, добывай ресурсы и строй свой мир.">
+  <title>Stone Lab — Block World</title>
   <link rel="stylesheet" href="./style.css">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
@@ -13,49 +13,52 @@
 </head>
 <body>
   <main id="game">
-    <div id="world" aria-label="Игровой мир"></div>
-    <header class="topbar">
-      <a class="brand" href="./"><span class="brand-mark">S</span><span>STONE<span class="brand-light">LAB</span></span></a>
-      <div class="world-label"><span class="status-dot"></span> ОДИНОЧНЫЙ МИР <span class="version">PRE-ALPHA 0.4</span></div>
-    </header>
-
-    <section class="intro main-menu" id="intro">
-      <div class="menu-brand"><div class="eyebrow">ТВОЙ МИР НАЧИНАЕТСЯ ЗДЕСЬ</div><h1>Stone<span>Lab</span></h1><p>Исследуй. Строй. Создавай свой мир.</p></div>
-      <div class="menu-layout">
-        <div class="menu-actions">
-          <button id="start-button" class="primary-button menu-button">▶ &nbsp; ИГРАТЬ</button>
-          <button class="secondary-button menu-button" data-open="characters">▣ &nbsp; ПЕРСОНАЖ</button>
-          <button class="secondary-button menu-button" data-open="daily">🎁 &nbsp; ЕЖЕДНЕВНАЯ НАГРАДА</button>
-        </div>
-        <aside class="menu-side">
-          <div class="wallet"><span>◆</span><strong id="stone-balance">0</strong><small>СТОУНОВ</small></div>
-          </aside>
+    <div id="world"></div>
+    <div id="menu" class="overlay">
+      <div class="panel menu-panel">
+        <div class="brand"><span class="brand-mark">S</span><span>STONE<span class="brand-accent">LAB</span></span></div>
+        <div class="eyebrow">ВОКСЕЛЬНАЯ ПЕСОЧНИЦА</div>
+        <h1>Твой мир.<br><span>Твои правила.</span></h1>
+        <p class="sub">Исследуй процедурный мир, добывай ресурсы и строй всё, что захочешь.</p>
+        <div class="account-row"><div class="account-avatar">◈</div><div class="account-copy"><b id="accountName">Гость</b><small id="accountStatus">Прогресс сохраняется на этом устройстве</small></div><button id="authOpen" class="outline-button">Войти</button><button id="signOut" class="outline-button hidden">Выйти</button></div>
+        <label>Название мира<input id="worldName" value="Мой мир" maxlength="24"></label>
+        <label>Seed мира<input id="seed" value="stone-lab-01" maxlength="32"></label>
+        <div class="buttons"><button id="play" class="primary">▶ ИГРАТЬ</button><button id="load" class="secondary">Загрузить локальное сохранение</button></div>
+        <div class="cloud-row"><button id="cloudSave" class="outline-button">Сохранить в облако</button><button id="cloudLoad" class="outline-button">Загрузить из облака</button></div>
+        <p id="menuStatus" class="small" aria-live="polite">ПК: WASD · мышь · Space · Shift · E · Esc<br>Телефон: джойстик · свайп для обзора · кнопки</p>
+        <div class="menu-foot">STONE LAB · PRE-ALPHA 0.1</div>
       </div>
-      <div class="menu-footer">STONE WORLD · PRE-ALPHA · <span>СОЗДАНО ДЛЯ ИГРЫ</span></div>
-    </section>
-
-    <section class="ui-screen hidden" id="characters-screen">
-      <div class="screen-header"><button class="back-button" data-back>←</button><div><div class="eyebrow">ТВОЙ ОБРАЗ</div><h2>Выбор персонажа</h2></div><div class="screen-wallet">◆ <b class="balance-value">0</b></div></div>
-      <div class="character-feature"><div class="character-preview" id="character-preview"><div class="voxel-person"><i class="head"></i><i class="body"></i><i class="arm left"></i><i class="arm right"></i><i class="leg left"></i><i class="leg right"></i></div></div><div class="character-info"><span class="rarity-label" id="selected-rarity">ОБЫЧНЫЙ</span><h3 id="selected-skin-name">Путешественник</h3><p id="selected-skin-desc">Твой первый образ в мире StoneLab.</p><button id="skin-action" class="primary-button">ВЫБРАТЬ</button></div></div>
-      <div class="skin-grid" id="character-grid"></div>
-    </section>
-
-    <section class="ui-screen hidden" id="daily-screen">
-      <div class="screen-header"><button class="back-button" data-back>←</button><div><div class="eyebrow">ВОЗВРАЩАЙСЯ В STONELAB</div><h2>Ежедневная награда</h2></div><div class="screen-wallet">◆ <b class="balance-value">0</b></div></div>
-      <div class="daily-hero"><div class="daily-crystal">◆</div><div><h3>Заходи каждый день!</h3><p>Забирай <strong>10 стоунов</strong> за ежедневный вход.</p><div class="daily-streak" id="daily-streak"></div><button id="claim-daily" class="primary-button">ЗАБРАТЬ +10 СТОУНОВ</button><p class="daily-status" id="daily-status"></p></div></div>
-    </section>
-
-    <div class="crosshair hidden" id="crosshair" aria-hidden="true"><span></span><span></span></div>
-    <div class="hud hidden" id="hud">
-      <div class="hud-top-left"><div class="hud-chip"><span class="status-dot"></span> ЛОКАЛЬНЫЙ МИР · ГОСТЬ</div><div class="coords" id="coords">X: 0 Y: 0 Z: 0</div></div>
-      <div class="hud-help">WASD движение <b>Пробел</b> прыжок <b>Esc</b> меню</div>
-      <div class="hotbar-wrap"><div class="selected-name" id="selected-name">Трава</div><div class="hotbar" id="hotbar"><button class="slot selected" data-block="grass"><span class="block-icon grass"></span><small>1</small></button><button class="slot" data-block="dirt"><span class="block-icon dirt"></span><small>2</small></button><button class="slot" data-block="stone"><span class="block-icon stone"></span><small>3</small></button><button class="slot" data-block="wood"><span class="block-icon wood"></span><small>4</small></button><button class="slot" data-block="sand"><span class="block-icon sand"></span><small>5</small></button></div><div class="hotbar-caption">ВЫБОР БЛОКА · 1–5</div></div>
-      <div class="action-hint">ЛКМ — сломать <span>·</span> ПКМ — поставить</div>
     </div>
-    <div class="mobile-controls hidden" id="mobile-controls"><div class="joystick" id="joystick"><div class="joystick-ring"><div class="joystick-knob" id="joystick-knob"></div></div></div><div class="touch-actions"><button id="touch-break" aria-label="Сломать блок">−</button><button id="touch-place" aria-label="Поставить блок">＋</button><button id="touch-jump" aria-label="Прыжок">↑</button></div><div class="look-hint">Правая часть экрана — обзор</div></div>
-    <div class="pause hidden" id="pause"><div class="pause-card"><div class="eyebrow">STONELAB</div><h2>Мир на паузе</h2><p>Продолжай исследование или вернись в главное меню.</p><button id="resume-button" class="primary-button">ПРОДОЛЖИТЬ</button><button id="exit-button" class="secondary-button">ВЫЙТИ В МЕНЮ</button></div></div>
-    <div class="loading" id="loading"><div class="loader"></div><span>СОЗДАЁМ МИР...</span></div><div class="toast hidden" id="toast"></div>
+    <div id="authPanel" class="overlay hidden">
+      <div class="panel auth-panel">
+        <button id="authClose" class="close-button" aria-label="Закрыть">×</button>
+        <div class="eyebrow">АККАУНТ STONE LAB</div><h2 id="authTitle">Вход</h2>
+        <div class="auth-tabs"><button id="loginTab" class="active">Войти</button><button id="registerTab">Создать аккаунт</button></div>
+        <form id="authForm">
+          <label id="nicknameWrap" class="hidden">Никнейм<input id="authNickname" maxlength="20" autocomplete="nickname" placeholder="Например, StoneBuilder"></label>
+          <label>Электронная почта<input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com"></label>
+          <label>Пароль<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Минимум 6 символов"></label>
+          <button id="authSubmit" class="primary" type="submit">ВОЙТИ</button>
+        </form>
+        <p id="authMessage" class="small" aria-live="polite">Аккаунт позволит сохранять мир в облаке.</p>
+      </div>
+    </div>
+    <div id="hud" class="hidden">
+      <div id="topLeft" class="glass">STONE LAB <span id="modeLabel">ВЫЖИВАНИЕ</span><br><span id="coords">X 0 · Y 0 · Z 0</span></div>
+      <div id="crosshair">+</div>
+      <div id="status" class="glass"><span id="health">♥ ♥ ♥ ♥ ♥</span><br><span id="hunger">● ● ● ● ●</span></div>
+      <div id="hotbar" class="glass"></div>
+      <div id="mobileControls"><div id="joystick"><div id="stick"></div></div><button id="jumpBtn">↑</button><button id="breakBtn">−</button><button id="placeBtn">＋</button><button id="inventoryBtn">▤</button></div>
+      <div id="toast" aria-live="polite"></div>
+    </div>
+    <div id="inventory" class="overlay hidden"><div class="panel inventory-panel">
+      <div class="panel-head"><h2>Инвентарь и крафт</h2><button id="closeInventory" class="secondary">Закрыть</button></div>
+      <div class="columns"><section><h3>Предметы</h3><div id="inventoryGrid" class="grid"></div></section><section><h3>Быстрый крафт</h3><div id="recipes"></div><p class="small">Набор рецептов будет расширяться.</p></section></div>
+      <div class="panel-foot"><button id="modeToggle" class="secondary">Переключить режим</button><button id="saveBtn" class="primary">Сохранить мир</button></div>
+    </div></div>
+    <div id="pause" class="overlay hidden"><div class="panel menu-panel pause-panel"><div class="eyebrow">STONE LAB</div><h2>Мир на паузе</h2><button id="resume" class="primary">ПРОДОЛЖИТЬ</button><button id="savePause" class="secondary">Сохранить локально</button><button id="cloudSavePause" class="secondary">Сохранить в облако</button><button id="toMenu" class="outline-button">В главное меню</button></div></div>
+    <div id="toastGlobal" class="toast-global" aria-live="polite"></div>
   </main>
-  <script type="module" src="./src/main.js"></script><script type="module" src="./src/ui.js"></script>
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>
