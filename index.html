@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#111318">
   <meta name="description" content="StoneLab — экспериментальный блочный мир в браузере.">
   <title>StoneLab — Block World</title>
@@ -54,6 +54,21 @@
         <div class="hotbar-caption">ВЫБОР БЛОКА · 1–5</div>
       </div>
       <div class="action-hint">ЛКМ — сломать <span>·</span> ПКМ — поставить</div>
+    </div>
+
+    <div class="mobile-controls hidden" id="mobile-controls">
+      <div class="move-pad">
+        <button class="move-up" data-move="forward" aria-label="Вперёд">▲</button>
+        <button class="move-left" data-move="left" aria-label="Влево">◀</button>
+        <button class="move-down" data-move="back" aria-label="Назад">▼</button>
+        <button class="move-right" data-move="right" aria-label="Вправо">▶</button>
+      </div>
+      <div class="touch-actions">
+        <button id="touch-break" aria-label="Сломать блок">−</button>
+        <button id="touch-place" aria-label="Поставить блок">＋</button>
+        <button id="touch-jump" aria-label="Прыжок">↑</button>
+      </div>
+      <div class="look-hint">Проводи пальцем по экрану, чтобы осмотреться</div>
     </div>
 
     <div class="pause hidden" id="pause">
