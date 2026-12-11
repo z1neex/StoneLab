@@ -1,4 +1,5 @@
 const KEY='stonelab-guest-v2';
+if(!localStorage.getItem(KEY)){try{const previous=localStorage.getItem('stonelab-demo-v1');if(previous)localStorage.setItem(KEY,previous);}catch{}}
 const skins=[
  {id:'starter',name:'Путешественник',rarity:'Обычный',price:0,main:'#33415f',trim:'#d8a46a',skin:'#bd8059',desc:'Твой первый образ в мире StoneLab.'},
  {id:'builder',name:'Строитель',rarity:'Обычный',price:30,main:'#b66b31',trim:'#f3c65e',skin:'#d69b70',desc:'Для тех, кто создаёт большие миры.'},
