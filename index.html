@@ -4,86 +4,66 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#111318">
-  <meta name="description" content="StoneLab — экспериментальный блочный мир в браузере.">
+  <meta name="description" content="StoneLab — блочный мир, персонажи и друзья.">
   <title>StoneLab — Block World</title>
   <link rel="stylesheet" href="./style.css">
   <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
-      }
-    }
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
   </script>
 </head>
 <body>
   <main id="game">
     <div id="world" aria-label="Игровой мир"></div>
-    <div class="topbar">
-      <a class="brand" href="./" aria-label="StoneLab">
-        <span class="brand-mark">S</span>
-        <span>STONE<span class="brand-light">LAB</span></span>
-      </a>
-      <div class="world-label"><span class="status-dot"></span> ОДИНОЧНЫЙ МИР <span class="version">PRE-ALPHA 0.1</span></div>
-    </div>
+    <header class="topbar">
+      <a class="brand" href="./"><span class="brand-mark">S</span><span>STONE<span class="brand-light">LAB</span></span></a>
+      <div class="world-label"><span class="status-dot"></span> STONELAB <span class="version">PRE-ALPHA 0.2</span></div>
+    </header>
 
-    <section class="intro" id="intro">
-      <div class="eyebrow">ТВОЯ ПЕСОЧНИЦА. ТВОИ ПРАВИЛА.</div>
-      <h1>Создавай свой<br><span>мир.</span></h1>
-      <p>Исследуй остров, ломай и размещай блоки.<br>Это первая сборка StoneLab.</p>
-      <button id="start-button" class="primary-button">ВОЙТИ В МИР <span>→</span></button>
-      <div class="controls-note">W A S D — движение <i>·</i> МЫШЬ — обзор</div>
+    <section class="intro main-menu" id="intro">
+      <div class="menu-brand"><div class="eyebrow">ТВОЙ МИР НАЧИНАЕТСЯ ЗДЕСЬ</div><h1>Stone<span>Lab</span></h1><p>Исследуй. Строй. Играй вместе.</p></div>
+      <div class="menu-layout">
+        <div class="menu-actions">
+          <button id="start-button" class="primary-button menu-button">▶ &nbsp; ИГРАТЬ</button>
+          <button class="secondary-button menu-button" data-open="characters">▣ &nbsp; ПЕРСОНАЖ</button>
+          <button class="secondary-button menu-button" data-open="shop">◆ &nbsp; МАГАЗИН</button>
+          <button class="secondary-button menu-button" data-open="daily">🎁 &nbsp; ЕЖЕДНЕВНАЯ НАГРАДА</button>
+        </div>
+        <aside class="menu-side">
+          <div class="wallet"><span>◆</span><strong id="stone-balance">0</strong><small>СТОУНОВ</small></div>
+          <div class="friends-box"><div class="friends-title">ДРУЗЬЯ <span class="online-dot"></span></div><div class="friend-row"><span class="friend-avatar">🟩</span><span><b>BlockFox</b><small>В сети</small></span></div><div class="friend-row"><span class="friend-avatar">🟦</span><span><b>StoneMax</b><small>Не в сети</small></span></div><p class="demo-note">Список друзей пока демонстрационный</p></div>
+        </aside>
+      </div>
+      <div class="menu-footer">STONE WORLD · PRE-ALPHA · <span>СОЗДАНО ДЛЯ ИГРЫ</span></div>
     </section>
 
-    <div class="crosshair" id="crosshair" aria-hidden="true"><span></span><span></span></div>
+    <section class="ui-screen hidden" id="characters-screen">
+      <div class="screen-header"><button class="back-button" data-back>←</button><div><div class="eyebrow">ТВОЙ ОБРАЗ</div><h2>Выбор персонажа</h2></div><div class="screen-wallet">◆ <b class="balance-value">0</b></div></div>
+      <div class="character-feature"><div class="character-preview" id="character-preview"><div class="voxel-person"><i class="head"></i><i class="body"></i><i class="arm left"></i><i class="arm right"></i><i class="leg left"></i><i class="leg right"></i></div></div><div class="character-info"><span class="rarity-label" id="selected-rarity">ОБЫЧНЫЙ</span><h3 id="selected-skin-name">Путешественник</h3><p id="selected-skin-desc">Твой первый образ в мире StoneLab.</p><button id="skin-action" class="primary-button">ВЫБРАТЬ</button></div></div>
+      <div class="skin-grid" id="character-grid"></div>
+    </section>
 
+    <section class="ui-screen hidden" id="shop-screen">
+      <div class="screen-header"><button class="back-button" data-back>←</button><div><div class="eyebrow">ПОДБЕРИ СВОЙ СТИЛЬ</div><h2>Магазин скинов</h2></div><div class="screen-wallet">◆ <b class="balance-value">0</b></div></div>
+      <div class="shop-note">Обычные скины — 30 стоунов · Редкие — 100 стоунов</div>
+      <div class="skin-grid shop-grid" id="shop-grid"></div>
+    </section>
+
+    <section class="ui-screen hidden" id="daily-screen">
+      <div class="screen-header"><button class="back-button" data-back>←</button><div><div class="eyebrow">ВОЗВРАЩАЙСЯ В STONELAB</div><h2>Ежедневная награда</h2></div><div class="screen-wallet">◆ <b class="balance-value">0</b></div></div>
+      <div class="daily-hero"><div class="daily-crystal">◆</div><div><h3>Заходи каждый день!</h3><p>Забирай <strong>10 стоунов</strong> за ежедневный вход.</p><div class="daily-streak" id="daily-streak"></div><button id="claim-daily" class="primary-button">ЗАБРАТЬ +10 СТОУНОВ</button><p class="daily-status" id="daily-status"></p></div></div>
+    </section>
+
+    <div class="crosshair hidden" id="crosshair" aria-hidden="true"><span></span><span></span></div>
     <div class="hud hidden" id="hud">
-      <div class="hud-top-left">
-        <div class="hud-chip"><span class="status-dot"></span> МИР ЗАГРУЖЕН</div>
-        <div class="coords" id="coords">X: 0&nbsp;&nbsp; Y: 0&nbsp;&nbsp; Z: 0</div>
-      </div>
+      <div class="hud-top-left"><div class="hud-chip"><span class="status-dot"></span> МИР ЗАГРУЖЕН</div><div class="coords" id="coords">X: 0 Y: 0 Z: 0</div></div>
       <div class="hud-help">WASD движение <b>Пробел</b> прыжок <b>Esc</b> меню</div>
-      <div class="hotbar-wrap">
-        <div class="selected-name" id="selected-name">Трава</div>
-        <div class="hotbar" id="hotbar">
-          <button class="slot selected" data-block="grass"><span class="block-icon grass"></span><small>1</small></button>
-          <button class="slot" data-block="dirt"><span class="block-icon dirt"></span><small>2</small></button>
-          <button class="slot" data-block="stone"><span class="block-icon stone"></span><small>3</small></button>
-          <button class="slot" data-block="wood"><span class="block-icon wood"></span><small>4</small></button>
-          <button class="slot" data-block="sand"><span class="block-icon sand"></span><small>5</small></button>
-        </div>
-        <div class="hotbar-caption">ВЫБОР БЛОКА · 1–5</div>
-      </div>
+      <div class="hotbar-wrap"><div class="selected-name" id="selected-name">Трава</div><div class="hotbar" id="hotbar"><button class="slot selected" data-block="grass"><span class="block-icon grass"></span><small>1</small></button><button class="slot" data-block="dirt"><span class="block-icon dirt"></span><small>2</small></button><button class="slot" data-block="stone"><span class="block-icon stone"></span><small>3</small></button><button class="slot" data-block="wood"><span class="block-icon wood"></span><small>4</small></button><button class="slot" data-block="sand"><span class="block-icon sand"></span><small>5</small></button></div><div class="hotbar-caption">ВЫБОР БЛОКА · 1–5</div></div>
       <div class="action-hint">ЛКМ — сломать <span>·</span> ПКМ — поставить</div>
     </div>
-
-    <div class="mobile-controls hidden" id="mobile-controls">
-      <div class="move-pad">
-        <button class="move-up" data-move="forward" aria-label="Вперёд">▲</button>
-        <button class="move-left" data-move="left" aria-label="Влево">◀</button>
-        <button class="move-down" data-move="back" aria-label="Назад">▼</button>
-        <button class="move-right" data-move="right" aria-label="Вправо">▶</button>
-      </div>
-      <div class="touch-actions">
-        <button id="touch-break" aria-label="Сломать блок">−</button>
-        <button id="touch-place" aria-label="Поставить блок">＋</button>
-        <button id="touch-jump" aria-label="Прыжок">↑</button>
-      </div>
-      <div class="look-hint">Проводи пальцем по экрану, чтобы осмотреться</div>
-    </div>
-
-    <div class="pause hidden" id="pause">
-      <div class="pause-card">
-        <div class="eyebrow">STONELAB</div>
-        <h2>Мир на паузе</h2>
-        <p>Продолжай исследование или вернись в главное меню.</p>
-        <button id="resume-button" class="primary-button">ПРОДОЛЖИТЬ</button>
-        <button id="exit-button" class="secondary-button">ВЫЙТИ В МЕНЮ</button>
-      </div>
-    </div>
-
-    <div class="loading" id="loading"><div class="loader"></div><span>СОЗДАЁМ МИР...</span></div>
-    <div class="toast hidden" id="toast"></div>
+    <div class="mobile-controls hidden" id="mobile-controls"><div class="move-pad"><button class="move-up" data-move="forward">▲</button><button class="move-left" data-move="left">◀</button><button class="move-down" data-move="back">▼</button><button class="move-right" data-move="right">▶</button></div><div class="touch-actions"><button id="touch-break">−</button><button id="touch-place">＋</button><button id="touch-jump">↑</button></div><div class="look-hint">Проводи пальцем по экрану, чтобы осмотреться</div></div>
+    <div class="pause hidden" id="pause"><div class="pause-card"><div class="eyebrow">STONELAB</div><h2>Мир на паузе</h2><p>Продолжай исследование или вернись в главное меню.</p><button id="resume-button" class="primary-button">ПРОДОЛЖИТЬ</button><button id="exit-button" class="secondary-button">ВЫЙТИ В МЕНЮ</button></div></div>
+    <div class="loading" id="loading"><div class="loader"></div><span>СОЗДАЁМ МИР...</span></div><div class="toast hidden" id="toast"></div>
   </main>
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/main.js"></script><script type="module" src="./src/ui.js"></script>
 </body>
 </html>
