@@ -1,4 +1,4 @@
-const KEY='stonelab-demo-v1';
+const KEY='stonelab-guest-v2';
 const skins=[
  {id:'starter',name:'Путешественник',rarity:'Обычный',price:0,main:'#33415f',trim:'#d8a46a',skin:'#bd8059',desc:'Твой первый образ в мире StoneLab.'},
  {id:'builder',name:'Строитель',rarity:'Обычный',price:30,main:'#b66b31',trim:'#f3c65e',skin:'#d69b70',desc:'Для тех, кто создаёт большие миры.'},
@@ -17,7 +17,7 @@ const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
 const $=s=>document.querySelector(s);
 function updateBalance(){ $('#stone-balance').textContent=data.balance;document.querySelectorAll('.balance-value').forEach(e=>e.textContent=data.balance);}
 function showScreen(name){$('#characters-screen').classList.toggle('hidden',name!=='characters');$('#daily-screen').classList.toggle('hidden',name!=='daily');$('#intro').classList.toggle('hidden',!!name);}
-function avatarMarkup(s,small=false){return `<div class="skin-model ${small?'mini':''}" style="--skin-main:${s.main};--skin-trim:${s.trim};--skin-tone:${s.skin}"><i class="skin-head"><b></b><em></em></i><i class="skin-body"></i><i class="skin-arm a"></i><i class="skin-arm b"></i><i class="skin-leg a"></i><i class="skin-leg b"></i></div>`;}
+function avatarMarkup(s,small=false){return `<div class="skin-model ${small?'mini':''}" style="--skin-main:${s.main};--skin-trim:${s.trim};--skin-tone:${s.skin}"><i class="skin-backpack"></i><i class="skin-head"><b></b><em></em><span class="skin-hair"></span></i><i class="skin-body"><span class="skin-badge"></span><span class="skin-belt"></span></i><i class="skin-arm a"></i><i class="skin-arm b"></i><i class="skin-leg a"></i><i class="skin-leg b"></i><i class="skin-boot a"></i><i class="skin-boot b"></i></div>`;}
 function card(s){const owned=data.owned.includes(s.id);return `<button class="skin-card ${data.selected===s.id?'active':''}" data-skin="${s.id}"><div class="skin-art">${avatarMarkup(s,true)}</div><b>${s.name}</b><small>${owned?(data.selected===s.id?'ВЫБРАН':'ЕСТЬ У ТЕБЯ'):(s.price+' ◆')}</small></button>`;}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),1700);}
 function buyOrSelect(s){if(data.owned.includes(s.id)){data.selected=s.id;save();renderCharacters();toast('Персонаж выбран');return;}if(data.balance<s.price){toast('Не хватает стоунов');return;}data.balance-=s.price;data.owned.push(s.id);data.selected=s.id;save();updateBalance();renderCharacters();toast('Скин куплен!');}
