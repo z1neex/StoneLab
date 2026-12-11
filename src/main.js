@@ -11,7 +11,7 @@ const exitButton = document.querySelector('#exit-button');
 const loading = document.querySelector('#loading');
 const coordsEl = document.querySelector('#coords');
 const selectedNameEl = document.querySelector('#selected-name');
-const toastEl = document.querySelector('#toast');
+const toastEl = document.querySelector('#toast');\nconst mobileControls = document.querySelector('#mobile-controls');\nconst isTouchDevice = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9cc5d8);
@@ -223,7 +223,7 @@ document.addEventListener('pointerlockchange', () => {
     pausePanel.classList.add('hidden');
     hud.classList.remove('hidden');
     crosshair.classList.remove('hidden');
-  } else if (active) {
+  } else if (active && !isTouchDevice) {
     active = false;
     pausePanel.classList.remove('hidden');
     hud.classList.add('hidden');
@@ -254,6 +254,41 @@ document.addEventListener('keydown', event => {
   }
 });
 document.addEventListener('keyup', event => keys.delete(event.code));
+
+let lastTouch = null;
+renderer.domElement.addEventListener('touchstart', event => {
+  if (!active || !isTouchDevice || event.target.closest('button')) return;
+  const touch = event.changedTouches[0];
+  lastTouch = { x: touch.clientX, y: touch.clientY };
+}, { passive: true });
+renderer.domElement.addEventListener('touchmove', event => {
+  if (!active || !isTouchDevice || !lastTouch) return;
+  const touch = event.changedTouches[0];
+  player.yaw -= (touch.clientX - lastTouch.x) * 0.004;
+  player.pitch = THREE.MathUtils.clamp(player.pitch - (touch.clientY - lastTouch.y) * 0.004, -1.48, 1.48);
+  lastTouch = { x: touch.clientX, y: touch.clientY };
+  event.preventDefault();
+}, { passive: false });
+renderer.domElement.addEventListener('touchend', () => { lastTouch = null; });
+
+function holdMove(button, code) {
+  const down = event => { event.preventDefault(); if (active) keys.add(code); };
+  const up = () => keys.delete(code);
+  button.addEventListener('pointerdown', down);
+  button.addEventListener('pointerup', up);
+  button.addEventListener('pointercancel', up);
+  button.addEventListener('pointerleave', up);
+}
+document.querySelectorAll('[data-move]').forEach(button => {
+  const code = { forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD' }[button.dataset.move];
+  holdMove(button, code);
+});
+document.querySelector('#touch-jump').addEventListener('pointerdown', event => {
+  event.preventDefault();
+  if (active && player.grounded) { player.vy = 7.2; player.grounded = false; }
+});
+document.querySelector('#touch-break').addEventListener('pointerdown', event => { event.preventDefault(); if (active) editBlock(false); });
+document.querySelector('#touch-place').addEventListener('pointerdown', event => { event.preventDefault(); if (active) editBlock(true); });
 document.addEventListener('contextmenu', event => event.preventDefault());
 document.addEventListener('mousedown', event => {
   if (!active || document.pointerLockElement !== renderer.domElement) return;
