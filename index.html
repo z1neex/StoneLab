@@ -16,7 +16,7 @@
     <div id="world" aria-label="Игровой мир"></div>
     <header class="topbar">
       <a class="brand" href="./"><span class="brand-mark">S</span><span>STONE<span class="brand-light">LAB</span></span></a>
-      <div class="world-label"><span class="status-dot"></span> STONELAB <span class="version">PRE-ALPHA 0.2</span></div>
+      <div class="world-label"><span class="status-dot"></span> STONELAB <span class="version">PRE-ALPHA 0.3</span></div>
     </header>
 
     <section class="intro main-menu" id="intro">
@@ -25,7 +25,6 @@
         <div class="menu-actions">
           <button id="start-button" class="primary-button menu-button">▶ &nbsp; ИГРАТЬ</button>
           <button class="secondary-button menu-button" data-open="characters">▣ &nbsp; ПЕРСОНАЖ</button>
-          <button class="secondary-button menu-button" data-open="shop">◆ &nbsp; МАГАЗИН</button>
           <button class="secondary-button menu-button" data-open="daily">🎁 &nbsp; ЕЖЕДНЕВНАЯ НАГРАДА</button>
         </div>
         <aside class="menu-side">
@@ -40,12 +39,6 @@
       <div class="screen-header"><button class="back-button" data-back>←</button><div><div class="eyebrow">ТВОЙ ОБРАЗ</div><h2>Выбор персонажа</h2></div><div class="screen-wallet">◆ <b class="balance-value">0</b></div></div>
       <div class="character-feature"><div class="character-preview" id="character-preview"><div class="voxel-person"><i class="head"></i><i class="body"></i><i class="arm left"></i><i class="arm right"></i><i class="leg left"></i><i class="leg right"></i></div></div><div class="character-info"><span class="rarity-label" id="selected-rarity">ОБЫЧНЫЙ</span><h3 id="selected-skin-name">Путешественник</h3><p id="selected-skin-desc">Твой первый образ в мире StoneLab.</p><button id="skin-action" class="primary-button">ВЫБРАТЬ</button></div></div>
       <div class="skin-grid" id="character-grid"></div>
-    </section>
-
-    <section class="ui-screen hidden" id="shop-screen">
-      <div class="screen-header"><button class="back-button" data-back>←</button><div><div class="eyebrow">ПОДБЕРИ СВОЙ СТИЛЬ</div><h2>Магазин скинов</h2></div><div class="screen-wallet">◆ <b class="balance-value">0</b></div></div>
-      <div class="shop-note">Обычные скины — 30 стоунов · Редкие — 100 стоунов</div>
-      <div class="skin-grid shop-grid" id="shop-grid"></div>
     </section>
 
     <section class="ui-screen hidden" id="daily-screen">
