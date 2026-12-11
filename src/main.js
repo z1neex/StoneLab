@@ -11,7 +11,8 @@ const exitButton = document.querySelector('#exit-button');
 const loading = document.querySelector('#loading');
 const coordsEl = document.querySelector('#coords');
 const selectedNameEl = document.querySelector('#selected-name');
-const toastEl = document.querySelector('#toast');\nconst mobileControls = document.querySelector('#mobile-controls');\nconst isTouchDevice = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+const toastEl = document.querySelector('#toast');
+const mobileControls = document.querySelector('#mobile-controls');\nconst isTouchDevice = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9cc5d8);
