@@ -48,14 +48,15 @@
 
     <div class="crosshair hidden" id="crosshair" aria-hidden="true"><span></span><span></span></div>
     <div class="hud hidden" id="hud">
-      <div class="hud-top-left"><div class="hud-chip"><span class="status-dot"></span> МИР ЗАГРУЖЕН</div><div class="coords" id="coords">X: 0 Y: 0 Z: 0</div></div>
+      <div class="hud-top-left"><div class="hud-chip"><span class="status-dot"></span> <span id="connection-status">ПОДКЛЮЧАЕМСЯ К МИРУ</span></div><div class="coords" id="coords">X: 0 Y: 0 Z: 0</div></div>
       <div class="hud-help">WASD движение <b>Пробел</b> прыжок <b>Esc</b> меню</div>
       <div class="hotbar-wrap"><div class="selected-name" id="selected-name">Трава</div><div class="hotbar" id="hotbar"><button class="slot selected" data-block="grass"><span class="block-icon grass"></span><small>1</small></button><button class="slot" data-block="dirt"><span class="block-icon dirt"></span><small>2</small></button><button class="slot" data-block="stone"><span class="block-icon stone"></span><small>3</small></button><button class="slot" data-block="wood"><span class="block-icon wood"></span><small>4</small></button><button class="slot" data-block="sand"><span class="block-icon sand"></span><small>5</small></button></div><div class="hotbar-caption">ВЫБОР БЛОКА · 1–5</div></div>
       <div class="action-hint">ЛКМ — сломать <span>·</span> ПКМ — поставить</div>
     </div>
     <div class="mobile-controls hidden" id="mobile-controls"><div class="move-pad"><button class="move-up" data-move="forward">▲</button><button class="move-left" data-move="left">◀</button><button class="move-down" data-move="back">▼</button><button class="move-right" data-move="right">▶</button></div><div class="touch-actions"><button id="touch-break">−</button><button id="touch-place">＋</button><button id="touch-jump">↑</button></div><div class="look-hint">Проводи пальцем по экрану, чтобы осмотреться</div></div>
     <div class="pause hidden" id="pause"><div class="pause-card"><div class="eyebrow">STONELAB</div><h2>Мир на паузе</h2><p>Продолжай исследование или вернись в главное меню.</p><button id="resume-button" class="primary-button">ПРОДОЛЖИТЬ</button><button id="exit-button" class="secondary-button">ВЫЙТИ В МЕНЮ</button></div></div>
-    <div class="loading" id="loading"><div class="loader"></div><span>СОЗДАЁМ МИР...</span></div><div class="toast hidden" id="toast"></div>
+    <div class="rotate-overlay" id="rotate-overlay"><div class="rotate-card"><div class="rotate-icon">▱ ↻</div><b>Поверни телефон горизонтально</b><span>StoneLab удобнее играть в альбомном режиме</span></div></div>
+  <div class="loading" id="loading"><div class="loader"></div><span>СОЗДАЁМ МИР...</span></div><div class="toast hidden" id="toast"></div>
   </main>
   <script type="module" src="./src/main.js"></script><script type="module" src="./src/ui.js"></script>
 </body>
