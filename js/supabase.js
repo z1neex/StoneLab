@@ -1,0 +1,2 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.102.0";
+export const supabase=createClient("https://nsjckhvnvicxmhawscbj.supabase.co","sb_publishable_XB5ASoMDTsxb4dwl1YYJOQ_XW7DqyNj",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
