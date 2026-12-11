@@ -1,0 +1,2 @@
+export const RECIPES=[{name:"Доски ×4",input:[[4,1]],output:[9,4]},{name:"Стекло ×1",input:[[6,2]],output:[10,1]}];
+export function craft(inv,recipe){if(!recipe.input.every(([id,n])=>inv.count(id)>=n))return false;for(const [id,n] of recipe.input)inv.take(id,n);inv.add(...recipe.output);return true;}
