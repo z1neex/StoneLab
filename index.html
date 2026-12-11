@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="StoneLab — экспериментальный блочный мир в браузере.">
+  <title>StoneLab — Block World</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="game">
+    <div id="world" aria-label="Игровой мир"></div>
+    <div class="topbar">
+      <a class="brand" href="./" aria-label="StoneLab">
+        <span class="brand-mark">S</span>
+        <span>STONE<span class="brand-light">LAB</span></span>
+      </a>
+      <div class="world-label"><span class="status-dot"></span> ОДИНОЧНЫЙ МИР <span class="version">PRE-ALPHA 0.1</span></div>
+    </div>
+
+    <section class="intro" id="intro">
+      <div class="eyebrow">ТВОЯ ПЕСОЧНИЦА. ТВОИ ПРАВИЛА.</div>
+      <h1>Создавай свой<br><span>мир.</span></h1>
+      <p>Исследуй остров, ломай и размещай блоки.<br>Это первая сборка StoneLab.</p>
+      <button id="start-button" class="primary-button">ВОЙТИ В МИР <span>→</span></button>
+      <div class="controls-note">W A S D — движение <i>·</i> МЫШЬ — обзор</div>
+    </section>
+
+    <div class="crosshair" id="crosshair" aria-hidden="true"><span></span><span></span></div>
+
+    <div class="hud hidden" id="hud">
+      <div class="hud-top-left">
+        <div class="hud-chip"><span class="status-dot"></span> МИР ЗАГРУЖЕН</div>
+        <div class="coords" id="coords">X: 0&nbsp;&nbsp; Y: 0&nbsp;&nbsp; Z: 0</div>
+      </div>
+      <div class="hud-help">WASD движение <b>Пробел</b> прыжок <b>Esc</b> меню</div>
+      <div class="hotbar-wrap">
+        <div class="selected-name" id="selected-name">Трава</div>
+        <div class="hotbar" id="hotbar">
+          <button class="slot selected" data-block="grass"><span class="block-icon grass"></span><small>1</small></button>
+          <button class="slot" data-block="dirt"><span class="block-icon dirt"></span><small>2</small></button>
+          <button class="slot" data-block="stone"><span class="block-icon stone"></span><small>3</small></button>
+          <button class="slot" data-block="wood"><span class="block-icon wood"></span><small>4</small></button>
+          <button class="slot" data-block="sand"><span class="block-icon sand"></span><small>5</small></button>
+        </div>
+        <div class="hotbar-caption">ВЫБОР БЛОКА · 1–5</div>
+      </div>
+      <div class="action-hint">ЛКМ — сломать <span>·</span> ПКМ — поставить</div>
+    </div>
+
+    <div class="pause hidden" id="pause">
+      <div class="pause-card">
+        <div class="eyebrow">STONELAB</div>
+        <h2>Мир на паузе</h2>
+        <p>Продолжай исследование или вернись в главное меню.</p>
+        <button id="resume-button" class="primary-button">ПРОДОЛЖИТЬ</button>
+        <button id="exit-button" class="secondary-button">ВЫЙТИ В МЕНЮ</button>
+      </div>
+    </div>
+
+    <div class="loading" id="loading"><div class="loader"></div><span>СОЗДАЁМ МИР...</span></div>
+    <div class="toast hidden" id="toast"></div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
