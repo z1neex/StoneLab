@@ -201,6 +201,7 @@ function enterWorld() {
   pausePanel.classList.add('hidden');
   hud.classList.remove('hidden');
   crosshair.classList.remove('hidden');
+  if (isTouchDevice) mobileControls.classList.remove('hidden');
   active = true;
   renderer.domElement.requestPointerLock?.();
   updateCamera();
@@ -211,6 +212,7 @@ function leaveWorld() {
   document.exitPointerLock?.();
   hud.classList.add('hidden');
   crosshair.classList.add('hidden');
+  mobileControls.classList.add('hidden');
   pausePanel.classList.add('hidden');
   intro.classList.remove('hidden');
 }
