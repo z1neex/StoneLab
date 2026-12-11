@@ -7,11 +7,11 @@ import {UI} from "./ui.js";
 import {saveGame,loadGame} from "./save.js";
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id),root=$("world");
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fc4e5);scene.fog=new THREE.Fog(0x8fc4e5,35,105);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91c9ee);scene.fog=new THREE.Fog(0x91c9ee,42,145);
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,180);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xcce7ff,0x67533a,1.55));const hemi=scene.children.find(o=>o.isHemisphereLight);
-const sun=new THREE.DirectionalLight(0xffefcf,1.35);sun.position.set(-35,65,25);scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9efff,0x6e604b,1.65));const hemi=scene.children.find(o=>o.isHemisphereLight);
+const sun=new THREE.DirectionalLight(0xfff1d6,2.0);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-38;sun.shadow.camera.right=38;sun.shadow.camera.top=38;sun.shadow.camera.bottom=-38;sun.shadow.bias=-0.00025;scene.add(sun);
 let world,player,inv,mobs,ui,started=false,paused=false,health=20,hunger=20,dayTime=.25,last=performance.now(),target=null,worldName="Мой мир",seed=1,currentUser=null,authMode="login",toastTimer;
 const raycaster=new THREE.Raycaster();raycaster.far=6;
 function toast(message){const el=$("toastGlobal");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2400);}
@@ -47,7 +47,7 @@ $("signOut").onclick=async()=>{const {error}=await supabase.auth.signOut();if(er
 $("cloudSave").onclick=saveCloud;$("cloudLoad").onclick=loadCloud;
 supabase.auth.getSession().then(({data,error})=>{if(error)console.error(error);currentUser=data?.session?.user||null;updateAccountUI();});
 supabase.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAccountUI();});
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(started&&!paused&&$("inventory").classList.contains("hidden")){player.update(dt);world.updateAround(player.pos.x,player.pos.z,2);world.disposeFar(player.pos.x,player.pos.z,3);selectTarget();mobs.update(dt,player);dayTime=(dayTime+dt/420)%1;const sunH=Math.sin(dayTime*Math.PI*2);sun.position.set(Math.cos(dayTime*6.28)*50,Math.max(-10,sunH*70),Math.sin(dayTime*6.28)*50);const daylight=Math.max(.12,(sunH+1)/2);hemi.intensity=.35+daylight*1.25;sun.intensity=.12+daylight*1.45;const sky=new THREE.Color().setHSL(.56,.48,.16+daylight*.38);scene.background=sky;scene.fog.color.copy(sky);ui.updateStatus(health,hunger,inv.mode,player.pos);}renderer.render(scene,camera);}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(started&&!paused&&$("inventory").classList.contains("hidden")){player.update(dt);world.updateAround(player.pos.x,player.pos.z,2);world.disposeFar(player.pos.x,player.pos.z,3);selectTarget();mobs.update(dt,player);dayTime=(dayTime+dt/420)%1;const sunH=Math.sin(dayTime*Math.PI*2);sun.position.set(Math.cos(dayTime*6.28)*50,Math.max(-10,sunH*70),Math.sin(dayTime*6.28)*50);const daylight=Math.max(.12,(sunH+1)/2);hemi.intensity=.35+daylight*1.25;sun.intensity=.18+daylight*1.75;const sky=new THREE.Color().setHSL(.57,.52,.19+daylight*.43);scene.background=sky;scene.fog.color.copy(sky);ui.updateStatus(health,hunger,inv.mode,player.pos);}renderer.render(scene,camera);}
 requestAnimationFrame(animate);
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));});
 window.addEventListener("beforeunload",()=>{const data=buildSaveData();if(data)saveGame(data);});
