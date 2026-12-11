@@ -1,64 +1,142 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#10151d">
-  <meta name="description" content="Stone Lab — самостоятельная воксельная песочница. Исследуй, добывай ресурсы и строй свой мир.">
-  <title>Stone Lab — Block World</title>
-  <link rel="stylesheet" href="./style.css?v=20261211-2234">
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101923">
+<title>Stone Lab — 2D Sandbox</title>
+<style>
+:root{color-scheme:dark;--panel:#17232ddd;--line:#526575;--gold:#ffd36a}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;font-family:system-ui,Arial,sans-serif;color:#fff;touch-action:none}
+#game{display:block;width:100vw;height:100dvh;image-rendering:pixelated;cursor:crosshair}
+#top{position:fixed;top:env(safe-area-inset-top,8px);left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}
+.panel{background:var(--panel);border:1px solid #71859666;border-radius:10px;padding:7px 10px;box-shadow:0 4px 18px #0005;backdrop-filter:blur(5px)}
+#stats{font-size:13px;line-height:1.6;min-width:112px}#stats b{color:var(--gold)}
+#worldname{font-weight:800;letter-spacing:1px;font-size:13px;text-shadow:0 2px 4px #000}
+#hint{font-size:11px;color:#d4e0e8;text-align:right;max-width:190px}
+#hotbar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:4px;padding:5px;background:#101923d9;border:1px solid #71859688;border-radius:10px;max-width:96vw}
+.slot{width:42px;height:44px;border:2px solid #596b79;background:#263542;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-size:20px}
+.slot.sel{border-color:#ffe08a;box-shadow:0 0 0 2px #ffc94a55}.slot small{font-size:9px;color:#dce6ec;line-height:10px}.slot em{position:absolute;right:3px;bottom:1px;font-size:10px;font-style:normal;color:#fff;text-shadow:0 1px 3px #000}
+#inventory{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,94vw);max-height:80dvh;overflow:auto;background:#17232df5;border:2px solid #718596;border-radius:14px;padding:14px;box-shadow:0 10px 50px #000b}
+#inventory.open{display:block}h2{font-size:18px;margin:0 0 10px;color:#ffe09a}#items{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.item{background:#263744;border:1px solid #536978;border-radius:7px;padding:8px 3px;text-align:center;font-size:12px;min-height:52px}.item b{display:block;font-size:19px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}button{border:1px solid #718596;background:#304554;color:#fff;border-radius:8px;padding:9px 12px;font-weight:700}button:active{background:#526b7d}#mobile{display:none;position:fixed;inset:auto 12px calc(72px + env(safe-area-inset-bottom,0px)) 12px;justify-content:space-between;align-items:end;pointer-events:none}
+.pad{display:flex;gap:8px;pointer-events:auto}.ctrl{width:54px;height:54px;border-radius:14px;background:#17232dcc;border:1px solid #9aafbd99;font-size:22px;touch-action:none;user-select:none}.ctrl.long{width:62px;height:62px}
+#toast{position:fixed;left:50%;top:20%;transform:translateX(-50%);padding:8px 13px;background:#101923dd;border:1px solid #758899;border-radius:9px;opacity:0;transition:opacity .2s;pointer-events:none;font-size:13px}
+@media(max-width:700px){#mobile{display:flex}#hint{display:none}#top{top:calc(env(safe-area-inset-top,0px) + 6px)}#stats{font-size:11px;padding:5px 8px}#worldname{font-size:11px}.slot{width:37px;height:40px}.panel{padding:6px 8px}}
+</style>
 </head>
 <body>
-  <main id="game">
-    <div id="world"></div>
-    <div id="menu" class="overlay">
-      <div class="panel menu-panel">
-        <div class="brand"><span class="brand-mark">S</span><span>STONE<span class="brand-accent">LAB</span></span></div>
-        <div class="eyebrow">ВОКСЕЛЬНАЯ ПЕСОЧНИЦА</div>
-        <h1>Твой мир.<br><span>Твои правила.</span></h1>
-        <p class="sub">Исследуй процедурный мир, добывай ресурсы и строй всё, что захочешь.</p>
-        <div class="account-row"><div class="account-avatar">◈</div><div class="account-copy"><b id="accountName">Гость</b><small id="accountStatus">Прогресс сохраняется на этом устройстве</small></div><button id="authOpen" class="outline-button">Войти</button><button id="signOut" class="outline-button hidden">Выйти</button></div>
-        <label>Название мира<input id="worldName" value="Мой мир" maxlength="24"></label>
-        <label>Seed мира<input id="seed" value="stone-lab-01" maxlength="32"></label>
-        <div class="buttons"><button id="play" class="primary">▶ ИГРАТЬ</button><button id="load" class="secondary">Загрузить локальное сохранение</button></div>
-        <div class="cloud-row"><button id="cloudSave" class="outline-button">Сохранить в облако</button><button id="cloudLoad" class="outline-button">Загрузить из облака</button></div>
-        <p id="menuStatus" class="small" aria-live="polite">ПК: WASD · мышь · Space · Shift · E · Esc<br>Телефон: джойстик · свайп для обзора · кнопки</p>
-        <div class="menu-foot">STONE LAB · PRE-ALPHA 0.1</div>
-      </div>
-    </div>
-    <div id="authPanel" class="overlay hidden">
-      <div class="panel auth-panel">
-        <button id="authClose" class="close-button" aria-label="Закрыть">×</button>
-        <div class="eyebrow">АККАУНТ STONE LAB</div><h2 id="authTitle">Вход</h2>
-        <div class="auth-tabs"><button id="loginTab" class="active">Войти</button><button id="registerTab">Создать аккаунт</button></div>
-        <form id="authForm">
-          <label id="nicknameWrap" class="hidden">Никнейм<input id="authNickname" maxlength="20" autocomplete="nickname" placeholder="Например, StoneBuilder"></label>
-          <label>Электронная почта<input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com"></label>
-          <label>Пароль<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Минимум 6 символов"></label>
-          <button id="authSubmit" class="primary" type="submit">ВОЙТИ</button>
-        </form>
-        <p id="authMessage" class="small" aria-live="polite">Аккаунт позволит сохранять мир в облаке.</p>
-      </div>
-    </div>
-    <div id="hud" class="hidden">
-      <div id="topLeft" class="glass">STONE LAB <span id="modeLabel">ВЫЖИВАНИЕ</span><br><span id="coords">X 0 · Y 0 · Z 0</span></div>
-      <div id="crosshair">+</div>
-      <div id="status" class="glass"><span id="health">♥ ♥ ♥ ♥ ♥</span><br><span id="hunger">● ● ● ● ●</span></div>
-      <div id="hotbar" class="glass"></div>
-      <div id="mobileControls"><div id="joystick"><div id="stick"></div></div><button id="jumpBtn">↑</button><button id="breakBtn">−</button><button id="placeBtn">＋</button><button id="inventoryBtn">▤</button></div>
-      <div id="toast" aria-live="polite"></div>
-    </div>
-    <div id="inventory" class="overlay hidden"><div class="panel inventory-panel">
-      <div class="panel-head"><h2>Инвентарь и крафт</h2><button id="closeInventory" class="secondary">Закрыть</button></div>
-      <div class="columns"><section><h3>Предметы</h3><div id="inventoryGrid" class="grid"></div></section><section><h3>Быстрый крафт</h3><div id="recipes"></div><p class="small">Набор рецептов будет расширяться.</p></section></div>
-      <div class="panel-foot"><button id="modeToggle" class="secondary">Переключить режим</button><button id="saveBtn" class="primary">Сохранить мир</button></div>
-    </div></div>
-    <div id="pause" class="overlay hidden"><div class="panel menu-panel pause-panel"><div class="eyebrow">STONE LAB</div><h2>Мир на паузе</h2><button id="resume" class="primary">ПРОДОЛЖИТЬ</button><button id="savePause" class="secondary">Сохранить локально</button><button id="cloudSavePause" class="secondary">Сохранить в облако</button><button id="toMenu" class="outline-button">В главное меню</button></div></div>
-    <div id="toastGlobal" class="toast-global" aria-live="polite"></div>
-  </main>
-  <script type="module" src="./js/main.js?v=20261211-2234"></script>
-</body>
-</html>
+<canvas id="game"></canvas>
+<div id="top"><div class="panel" id="stats">❤ <b id="hp">100</b>　🍎 <b id="food">100</b><br><span id="coords">x: 0 y: 0</span></div><div class="panel"><div id="worldname">STONE LAB • 2D</div><div id="hint">A/D — ходьба · Space — прыжок<br>ЛКМ — копать · ПКМ — поставить · E — инвентарь</div></div></div>
+<div id="hotbar"></div>
+<div id="mobile"><div class="pad"><button class="ctrl long" data-hold="left">◀</button><button class="ctrl long" data-hold="right">▶</button></div><div class="pad"><button class="ctrl" data-hold="jump">⬆</button><button class="ctrl" data-action="mine">⛏</button><button class="ctrl" data-action="place">▣</button></div></div>
+<div id="inventory"><h2>Рюкзак и мастерская</h2><div id="items"></div><div class="actions"><button id="craftWood">Создать деревянную платформу (4 дерева)</button><button id="craftPick">Создать деревянную кирку (8 дерева)</button><button id="closeInv">Закрыть (E)</button></div></div>
+<div id="toast"></div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const TILE=24,W=240,H=90,world=new Uint8Array(W*H),surface=new Int16Array(W);
+const B={AIR:0,GRASS:1,DIRT:2,STONE:3,WOOD:4,LEAVES:5,SAND:6,WATER:7,COAL:8,IRON:9,PLATFORM:10};
+const names=['Пусто','Трава','Земля','Камень','Дерево','Листва','Песок','Вода','Уголь','Железо','Платформа'];
+const icons=['·','🌱','🟫','🪨','🪵','🌿','🟨','🟦','⚫','⛓','🟫'];
+const solid=id=>id!==B.AIR&&id!==B.WATER&&id!==B.LEAVES;
+const idx=(x,y)=>y*W+x;
+const get=(x,y)=>x<0||x>=W||y>=H?B.STONE:y<0?B.AIR:world[idx(x,y)];
+const set=(x,y,id)=>{if(x>=0&&x<W&&y>=0&&y<H)world[idx(x,y)]=id};
+let seed=Date.now()|0;const rand=()=>{seed=(seed*1664525+1013904223)|0;return(seed>>>0)/4294967296};
+function generate(){
+ let level=31;
+ for(let x=0;x<W;x++){level+=Math.floor(rand()*3)-1;level=Math.max(23,Math.min(39,level));surface[x]=level;
+  for(let y=0;y<H;y++){let id=B.AIR;if(y===level)id=B.GRASS;else if(y>level&&y<level+5)id=B.DIRT;else if(y>=level+5)id=B.STONE;
+   if(y>level+7&&rand()<.055)id=rand()<.55?B.COAL:B.IRON;
+   if(y>level+4&&y<H-3&&rand()<.035)id=B.AIR;
+   if(y>level+5&&y<H-2&&rand()<.035)id=B.AIR;
+   set(x,y,id);
+  }
+ }
+ for(let x=3;x<W-3;x++){if(rand()<.09){let y=surface[x]-1,h=4+Math.floor(rand()*3);for(let k=0;k<h;k++)set(x,y-k,B.WOOD);for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=1;dy++)if(Math.abs(dx)+Math.abs(dy)<4&&get(x+dx,y-h+dy)===B.AIR)set(x+dx,y-h+dy,B.LEAVES)}}
+ // shallow ponds
+ for(let x=12;x<W-8;x+=Math.floor(25+rand()*35)){let y=surface[x];for(let dx=-2;dx<=2;dx++)if(get(x+dx,y)===B.GRASS){set(x+dx,y,B.AIR);set(x+dx,y-1,B.WATER)}}
+}
+generate();
+const inv={};[B.DIRT,B.STONE,B.WOOD,B.LEAVES,B.SAND,B.COAL,B.IRON,B.PLATFORM].forEach(id=>inv[id]=0);
+inv[B.DIRT]=20;inv[B.WOOD]=8;inv[B.STONE]=6;
+const hot=[B.DIRT,B.STONE,B.WOOD,B.LEAVES,B.SAND,B.COAL,B.IRON,B.PLATFORM];let selected=0;
+const player={x:12*TILE,y:(surface[12]-3)*TILE,w:15,h:31,vx:0,vy:0,onGround:false,hp:100,food:100,face:1};
+let mobs=[];for(let i=0;i<18;i++){let x=18+Math.floor(rand()*(W-36));mobs.push({x:x*TILE,y:(surface[x]-1)*TILE,w:22,h:18,vx:0,dir:rand()<.5?-1:1,type:rand()<.5?'pig':'cow',step:rand()*6})}
+let keys={},camera={x:0,y:0},scale=1,viewW=0,viewH=0,last=0,day=0,mouse={x:0,y:0,down:false,button:0},mineTimer=0;
+function resize(){let dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0);viewW=innerWidth;viewH=innerHeight;scale=Math.max(.7,Math.min(1.5,viewH/540));}
+addEventListener('resize',resize);resize();
+function screenToWorld(sx,sy){return{x:Math.floor((sx+camera.x)/TILE),y:Math.floor((sy+camera.y)/TILE)}}
+function collides(x,y,w,h){let l=Math.floor(x/TILE),r=Math.floor((x+w-1)/TILE),t=Math.floor(y/TILE),b=Math.floor((y+h-1)/TILE);for(let ty=t;ty<=b;ty++)for(let tx=l;tx<=r;tx++)if(solid(get(tx,ty)))return true;return false}
+function movePlayer(dt){
+ const left=keys.a||keys.arrowleft||touch.left,right=keys.d||keys.arrowright||touch.right;
+ const speed=170;player.vx=left?-speed:right?speed:player.vx*.78;if(Math.abs(player.vx)<5)player.vx=0;if(left)player.face=-1;if(right)player.face=1;
+ if((keys[' ']||keys.w||keys.arrowup||touch.jump)&&player.onGround){player.vy=-390;player.onGround=false}
+ player.vy=Math.min(620,player.vy+1000*dt);
+ let nx=player.x+player.vx*dt;if(!collides(nx,player.y,player.w,player.h))player.x=nx;else player.vx=0;
+ let ny=player.y+player.vy*dt;if(!collides(player.x,ny,player.w,player.h)){player.y=ny;player.onGround=false}else{if(player.vy>0)player.onGround=true;player.vy=0}
+ player.x=Math.max(0,Math.min(W*TILE-player.w,player.x));
+}
+const touch={left:false,right:false,jump:false};
+document.querySelectorAll('[data-hold]').forEach(b=>{let k=b.dataset.hold;b.addEventListener('pointerdown',e=>{e.preventDefault();touch[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>touch[k]=false))});
+function toast(s){let el=document.getElementById('toast');el.textContent=s;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity=0,1500)}
+function drop(id,n=1){inv[id]=(inv[id]||0)+n;updateUI()}
+function breakBlock(x,y){let id=get(x,y);if(id===B.AIR||id===B.WATER)return;set(x,y,B.AIR);if(id===B.GRASS)id=B.DIRT;drop(id);if(id===B.WOOD&&rand()<.18)drop(B.LEAVES)}
+function placeBlock(x,y){let id=hot[selected];if(!inv[id]){toast('Нет этого блока');return}if(get(x,y)!==B.AIR)return;let px=player.x/TILE,py=player.y/TILE;if(x>=px-1&&x<=px+1&&y>=py-1&&y<=py+2)return;set(x,y,id);inv[id]--;updateUI()}
+function interact(action){let p=screenToWorld(mouse.x,mouse.y);let dx=p.x-(player.x+player.w/2)/TILE,dy=p.y-(player.y+player.h/2)/TILE;if(Math.abs(dx)>5||Math.abs(dy)>5){toast('Слишком далеко');return}if(action==='mine')breakBlock(p.x,p.y);else placeBlock(p.x,p.y)}
+canvas.addEventListener('pointermove',e=>{let r=canvas.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
+canvas.addEventListener('pointerdown',e=>{if(e.button===2){e.preventDefault();interact('place')}else{mouse.down=true;mouse.button=e.button;interact('mine')}});
+addEventListener('pointerup',()=>mouse.down=false);canvas.addEventListener('contextmenu',e=>e.preventDefault());
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();let a=b.dataset.action;if(a==='mine')interact('mine');else interact('place')}));
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='e')toggleInventory();if(k>='1'&&k<='8'){selected=Number(k)-1;updateUI()}});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function updateUI(){
+ document.getElementById('hp').textContent=Math.max(0,Math.round(player.hp));document.getElementById('food').textContent=Math.round(player.food);
+ document.getElementById('coords').textContent='x: '+Math.floor(player.x/TILE)+' y: '+Math.floor(player.y/TILE);
+ let bar=document.getElementById('hotbar');bar.innerHTML='';hot.forEach((id,i)=>{let el=document.createElement('div');el.className='slot'+(i===selected?' sel':'');el.innerHTML=icons[id]+'<small>'+names[id]+'</small><em>'+(inv[id]||0)+'</em>';el.onclick=()=>{selected=i;updateUI()};bar.appendChild(el)});
+}
+function toggleInventory(){let el=document.getElementById('inventory');el.classList.toggle('open');if(el.classList.contains('open')){let box=document.getElementById('items');box.innerHTML='';Object.keys(inv).forEach(k=>{let id=Number(k),d=document.createElement('div');d.className='item';d.innerHTML='<b>'+icons[id]+'</b>'+names[id]+' × '+inv[id];box.appendChild(d)})}}
+document.getElementById('closeInv').onclick=toggleInventory;
+document.getElementById('craftWood').onclick=()=>{if(inv[B.WOOD]>=4){inv[B.WOOD]-=4;drop(B.PLATFORM,8);toast('Создано: 8 платформ')}else toast('Нужно 4 дерева')};
+document.getElementById('craftPick').onclick=()=>{if(inv[B.WOOD]>=8){inv[B.WOOD]-=8;toast('Кирка создана! Скорость добычи улучшена');player.pick=true}else toast('Нужно 8 дерева')};
+function save(){let data={world:Array.from(world),inv,player:{x:player.x,y:player.y,hp:player.hp,food:player.food,pick:!!player.pick},seed};try{localStorage.setItem('stonelab2d',JSON.stringify(data));toast('Мир сохранён')}catch(e){toast('Не удалось сохранить мир')}}
+function load(){try{let d=JSON.parse(localStorage.getItem('stonelab2d'));if(!d||!d.world||d.world.length!==world.length)return;world.set(d.world);Object.assign(inv,d.inv||{});Object.assign(player,d.player||{});seed=d.seed||seed;toast('Сохранение загружено')}catch(e){}}
+load();updateUI();document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});setInterval(()=>{try{localStorage.setItem('stonelab2d',JSON.stringify({world:Array.from(world),inv,player:{x:player.x,y:player.y,hp:player.hp,food:player.food,pick:!!player.pick},seed}))}catch(e){}},20000);
+function drawBlock(id,x,y,sx,sy){
+ if(id===B.AIR)return;
+ const colors={1:'#579c45',2:'#80502f',3:'#777d83',4:'#80512f',5:'#397b3c',6:'#d2b66c',7:'#3b8db5',8:'#34363b',9:'#a1a8ad',10:'#a87945'};
+ ctx.fillStyle=colors[id]||'#fff';ctx.fillRect(sx,sy,TILE,TILE);
+ if(id===B.GRASS){ctx.fillStyle='#80c85a';ctx.fillRect(sx,sy,TILE,5);ctx.fillStyle='#6c452b';ctx.fillRect(sx,sy+5,TILE,TILE-5)}
+ if(id===B.DIRT||id===B.STONE||id===B.SAND){ctx.fillStyle=id===B.STONE?'#92999e':id===B.SAND?'#e2cb83':'#a36a3e';for(let n=0;n<3;n++){let ox=(x*17+n*11)%19,oy=(y*13+n*7)%19;ctx.fillRect(sx+ox,sy+oy,3,3)}}
+ if(id===B.WOOD){ctx.fillStyle='#bd8a4b';ctx.fillRect(sx+5,sy,3,TILE);ctx.fillRect(sx+16,sy,2,TILE)}
+ if(id===B.LEAVES){ctx.fillStyle='#65a94b';ctx.fillRect(sx+4,sy+4,5,5);ctx.fillRect(sx+15,sy+12,5,6)}
+ if(id===B.WATER){ctx.fillStyle='#78c9e7aa';ctx.fillRect(sx,sy,TILE,4)}
+ if(id===B.COAL||id===B.IRON){ctx.fillStyle=id===B.COAL?'#24262a':'#d0d5d8';ctx.fillRect(sx+5,sy+7,5,4);ctx.fillRect(sx+15,sy+15,5,5)}
+ ctx.strokeStyle='#00000012';ctx.strokeRect(sx,sy,TILE,TILE);
+}
+function drawPlayer(){
+ let x=player.x-camera.x,y=player.y-camera.y;ctx.save();ctx.translate(x+player.w/2,y);if(player.face<0)ctx.scale(-1,1);
+ ctx.fillStyle='#293b57';ctx.fillRect(-7,12,14,18);ctx.fillStyle='#e5b58a';ctx.fillRect(-6,1,13,13);ctx.fillStyle='#5c372a';ctx.fillRect(-7,0,14,5);ctx.fillStyle='#fff';ctx.fillRect(1,6,3,3);ctx.fillStyle='#27313b';ctx.fillRect(2,7,2,2);ctx.fillStyle='#3a2d2b';ctx.fillRect(-7,28,6,4);ctx.fillRect(2,28,6,4);ctx.restore();
+}
+function drawMob(m){let x=m.x-camera.x,y=m.y-camera.y;ctx.save();if(m.dir<0){ctx.translate(x+m.w/2,0);ctx.scale(-1,1);x=-m.w/2}else{x-=m.w/2}
+ const pig=m.type==='pig';ctx.fillStyle=pig?'#d98b9a':'#a77d4d';ctx.fillRect(x,y+5,m.w,m.h-5);ctx.fillStyle=pig?'#e9aab5':'#d5b27c';ctx.fillRect(x+m.w-8,y+7,9,8);ctx.fillStyle='#242a30';ctx.fillRect(x+m.w-3,y+9,2,2);ctx.fillStyle='#4c3930';ctx.fillRect(x+3,y+m.h-3,4,5);ctx.fillRect(x+m.w-7,y+m.h-3,4,5);ctx.restore()}
+function render(){
+ let sky=day<.5? '#75bce8':'#26364f';ctx.fillStyle=sky;ctx.fillRect(0,0,viewW,viewH);
+ let sunX=(day*2%1)*viewW;ctx.fillStyle='#ffe59a';ctx.beginPath();ctx.arc(sunX,viewH*.17,22,0,Math.PI*2);ctx.fill();
+ // distant hills
+ ctx.fillStyle='#527e78';ctx.beginPath();ctx.moveTo(0,viewH*.55);for(let x=0;x<=viewW;x+=40)ctx.lineTo(x,viewH*.48+Math.sin((x+camera.x*.15)*.008)*28);ctx.lineTo(viewW,viewH);ctx.lineTo(0,viewH);ctx.fill();
+ let startX=Math.max(0,Math.floor(camera.x/TILE)-1),endX=Math.min(W,Math.ceil((camera.x+viewW)/TILE)+1),startY=Math.max(0,Math.floor(camera.y/TILE)-1),endY=Math.min(H,Math.ceil((camera.y+viewH)/TILE)+1);
+ for(let y=startY;y<endY;y++)for(let x=startX;x<endX;x++){let id=get(x,y);if(id!==B.AIR)drawBlock(id,x,y,x*TILE-camera.x,y*TILE-camera.y)}
+ mobs.forEach(drawMob);drawPlayer();
+ let p=screenToWorld(mouse.x,mouse.y);if(p.x>=0&&p.x<W&&p.y>=0&&p.y<H){ctx.strokeStyle='#fff9';ctx.lineWidth=2;ctx.strokeRect(p.x*TILE-camera.x+1,p.y*TILE-camera.y+1,TILE-2,TILE-2)}
+}
+function updateMobs(dt){for(let m of mobs){m.step+=dt;if(rand()<dt*.25)m.dir=rand()<.5?-1:1;m.x+=m.dir*22*dt;let tx=Math.floor((m.x+m.w/2)/TILE),ty=surface[Math.max(0,Math.min(W-1,tx))];m.y+=(ty*TILE-m.h-m.y)*Math.min(1,dt*5);if(Math.abs(m.x-player.x)<18&&Math.abs(m.y-player.y)<22)player.food=Math.min(100,player.food+0.001)}}
+function frame(t){let dt=Math.min(.033,(t-last)/1000||.016);last=t;day=(day+dt/220)%1;movePlayer(dt);updateMobs(dt);
+ camera.x=Math.max(0,Math.min(W*TILE-viewW,player.x+player.w/2-viewW/2));camera.y=Math.max(0,Math.min(H*TILE-viewH,player.y+player.h/2-viewH/2));
+ if(mouse.down&&mouse.button===0){mineTimer+=dt;if(mineTimer>.22){interact('mine');mineTimer=0}}else mineTimer=0;
+ render();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
