@@ -5,7 +5,7 @@ import { GameUI } from './ui.js';
 const $=s=>document.querySelector(s);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b9d5);scene.fog=new THREE.Fog(0x87b9d5,26,78);
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,120);camera.position.set(8,18,8);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;$('#game').prepend(renderer.domElement);
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(err){$('#loading').textContent='3D-графика недоступна: включи аппаратное ускорение/WebGL в браузере.';throw err}renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.domElement.id='worldCanvas';$('#game').prepend(renderer.domElement);
 const hemi=new THREE.HemisphereLight(0xd8efff,0x59614a,2.1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe6bb,2.2);sun.position.set(-35,55,22);scene.add(sun);
 const world=new World(scene);const ui=new GameUI(world);
@@ -21,7 +21,7 @@ if(saved){try{const d=JSON.parse(saved);if(d.counts)Object.assign(counts,d.count
 ui.setInventory(counts,labels,colors);ui.setHotbar(hotbar,counts,labels,colors,selected);
 function save(){const data={counts,player:{x:player.pos.x,y:player.pos.y,z:player.pos.z,health:player.health,hunger:player.hunger},changes:world.exportChanges()};try{localStorage.setItem('stonelab-classic-v1',JSON.stringify(data));ui.toast('Мир сохранён')}catch(e){ui.toast('Не удалось сохранить мир')}}
 function start(){if(running){paused=false;$('#menu').classList.add('hidden');if(innerWidth>700)renderer.domElement.requestPointerLock?.();return}running=true;paused=false;$('#menu').classList.add('hidden');$('#loading').textContent='';player.pos.y=Math.max(player.pos.y,world.heightAt(Math.floor(player.pos.x),Math.floor(player.pos.z))+2.7);camera.position.copy(player.pos);if(innerWidth>700)renderer.domElement.requestPointerLock?.();ui.toast('Добро пожаловать в Stone Lab')}
-$('#playBtn').addEventListener('click',start);
+$('#playBtn').addEventListener('click',start);$('#closeInventory').addEventListener('click',toggleInventory);
 $('#resetBtn').addEventListener('click',()=>{if(confirm('Создать новый мир? Текущее локальное сохранение будет заменено.')){localStorage.removeItem('stonelab-classic-v1');location.reload()}});
 $('#pauseBtn').addEventListener('click',()=>{paused=!paused;$('#menu').classList.toggle('hidden',!paused);if(paused){$('#playBtn').textContent='Продолжить';document.exitPointerLock?.()}else{running=true;$('#menu').classList.add('hidden')}});
 function toggleInventory(){inventoryOpen=!inventoryOpen;$('#inventory').classList.toggle('hidden',!inventoryOpen);if(inventoryOpen){document.exitPointerLock?.();ui.setInventory(counts,labels,colors);ui.setRecipes(counts,craft)}else if(running&&innerWidth>700)renderer.domElement.requestPointerLock?.()}
