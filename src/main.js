@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { World } from './world.js';
+import { World } from './world.js?v=voxel-fix-2';
 import { GameUI } from './ui.js';
 
 const $=s=>document.querySelector(s);
